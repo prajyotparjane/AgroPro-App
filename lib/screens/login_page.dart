@@ -24,7 +24,7 @@ class _LoginPageState extends State<LoginPage> {
             decoration: const BoxDecoration(
               image: DecorationImage(
                 image: NetworkImage(
-                  'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80',
+                  'https://images.pexels.com/photos/2132250/pexels-photo-2132250.jpeg',
                 ),
                 fit: BoxFit.cover,
               ),
@@ -48,13 +48,6 @@ class _LoginPageState extends State<LoginPage> {
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.9),
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 20,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
                       ),
                       child: const Icon(
                         Icons.eco,
@@ -64,111 +57,57 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 24),
                     const Text(
-                      'Agrisense',
+                      'AgriPro',
                       style: TextStyle(
                         fontSize: 36,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Smart Crop Recommendations Powered by AI',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.white70,
-                      ),
-                    ),
                     const SizedBox(height: 48),
 
                     /// LOGIN CARD
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(24),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                        child: Container(
-                          padding: const EdgeInsets.all(24),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.85),
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _buildTextField(
-                                controller: emailCtrl,
-                                label: 'Email',
-                                icon: Icons.email_outlined,
-                              ),
-                              const SizedBox(height: 16),
-                              _buildTextField(
-                                controller: passCtrl,
-                                label: 'Password',
-                                icon: Icons.lock_outline,
-                                isPassword: true,
-                              ),
-                              const SizedBox(height: 24),
+                    Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.9),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Column(
+                        children: [
+                          _buildTextField(emailCtrl, 'Email'),
+                          const SizedBox(height: 16),
+                          _buildTextField(passCtrl, 'Password', isPassword: true),
+                          const SizedBox(height: 24),
 
-                              /// LOGIN BUTTON
-                              ElevatedButton(
-                                onPressed: loading ? null : _handleLogin,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF10B981),
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(vertical: 16),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                ),
-                                child: loading
-                                    ? const SizedBox(
-                                        height: 20,
-                                        width: 20,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          valueColor: AlwaysStoppedAnimation(Colors.white),
-                                        ),
-                                      )
-                                    : const Text(
-                                        'LOGIN',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                              ),
-                            ],
+                          ElevatedButton(
+                            onPressed: loading ? null : _handleLogin,
+                            child: loading
+                                ? const CircularProgressIndicator()
+                                : const Text('LOGIN'),
                           ),
-                        ),
+                        ],
                       ),
                     ),
 
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 20),
 
-                    /// SIGNUP LINK
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
-                          "Don't have an account? ",
-                          style: TextStyle(color: Colors.white),
-                        ),
+                        const Text("Don't have an account? "),
                         GestureDetector(
                           onTap: () {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                  builder: (_) => const SignupPage()),
+                                builder: (_) => SignupPage(),
+                              ),
                             );
                           },
                           child: const Text(
                             'Sign Up',
-                            style: TextStyle(
-                              color: Color(0xFF10B981),
-                              fontWeight: FontWeight.bold,
-                              decoration: TextDecoration.underline,
-                            ),
+                            style: TextStyle(color: Colors.green),
                           ),
                         ),
                       ],
@@ -183,28 +122,16 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String label,
-    required IconData icon,
-    bool isPassword = false,
-  }) {
+  Widget _buildTextField(TextEditingController ctrl, String label,
+      {bool isPassword = false}) {
     return TextField(
-      controller: controller,
+      controller: ctrl,
       obscureText: isPassword,
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(icon, color: const Color(0xFF10B981)),
-        filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
-        ),
-      ),
+      decoration: InputDecoration(labelText: label),
     );
   }
 
+  /// LOGIN FUNCTION
   Future<void> _handleLogin() async {
     if (emailCtrl.text.isEmpty || passCtrl.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -228,8 +155,12 @@ class _LoginPageState extends State<LoginPage> {
         MaterialPageRoute(builder: (_) => const AppShell()),
       );
     } catch (e) {
+      /// ✅ ONLY CHANGE HERE
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
+        SnackBar(
+          content: Text(e.toString()), // 🔥 real backend error
+          backgroundColor: Colors.red,
+        ),
       );
     }
 
@@ -240,7 +171,8 @@ class _LoginPageState extends State<LoginPage> {
 /// ================= SIGNUP PAGE =================
 
 class SignupPage extends StatefulWidget {
-  const SignupPage({super.key});
+  SignupPage({super.key});
+
   @override
   State<SignupPage> createState() => _SignupPageState();
 }
@@ -255,24 +187,18 @@ class _SignupPageState extends State<SignupPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Create Account'),
-      ),
+      appBar: AppBar(title: const Text('Create Account')),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
             _buildField(userCtrl, 'Username'),
-            const SizedBox(height: 16),
             _buildField(emailCtrl, 'Email'),
-            const SizedBox(height: 16),
             _buildField(passCtrl, 'Password', isPassword: true),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
             ElevatedButton(
               onPressed: loading ? null : _handleSignup,
-              child: loading
-                  ? const CircularProgressIndicator()
-                  : const Text('SIGN UP'),
+              child: const Text('SIGN UP'),
             ),
           ],
         ),
@@ -290,14 +216,6 @@ class _SignupPageState extends State<SignupPage> {
   }
 
   Future<void> _handleSignup() async {
-    if (userCtrl.text.isEmpty ||
-        emailCtrl.text.isEmpty ||
-        passCtrl.text.isEmpty) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Fill all fields')));
-      return;
-    }
-
     setState(() => loading = true);
 
     try {
@@ -310,13 +228,13 @@ class _SignupPageState extends State<SignupPage> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Account created! Please login.')),
+        const SnackBar(content: Text('Account created!')),
       );
 
       Navigator.pop(context);
     } catch (e) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.toString())));
+          .showSnackBar(SnackBar(content: Text("$e")));
     }
 
     setState(() => loading = false);

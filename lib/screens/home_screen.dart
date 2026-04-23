@@ -24,7 +24,7 @@ class HomeScreen extends StatelessWidget {
               child: const Icon(Icons.eco, color: Colors.white, size: 22),
             ),
             const Text(
-              'AgriSense',
+              'AgriPro',
               style: TextStyle(
                 color: Color(0xFF064E3B),
                 fontWeight: FontWeight.bold,
@@ -56,7 +56,7 @@ class HomeScreen extends StatelessWidget {
             children: const [
               _RecommendationHero(),
               SizedBox(height: 16),
-              _MetricsGrid(),
+              _MetricsGrid(), // 🔥 NOW DYNAMIC
               SizedBox(height: 16),
               _QuickActions(),
             ],
@@ -133,29 +133,72 @@ class _Metric {
   _Metric(this.name, this.unit, this.value, this.color, this.status);
 }
 
-class _MetricsGrid extends StatelessWidget {
+/// 🔥 UPDATED: NOW FETCHES REAL IOT DATA
+class _MetricsGrid extends StatefulWidget {
   const _MetricsGrid();
+
+  @override
+  State<_MetricsGrid> createState() => _MetricsGridState();
+}
+
+class _MetricsGridState extends State<_MetricsGrid> {
+  final api = ApiService();
+
+  double n = 0, p = 0, k = 0, ph = 0, temp = 0, humidity = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    loadData();
+  }
+
+  Future<void> loadData() async {
+    final data = await api.getLatestIoTData();
+
+    if (data != null) {
+      setState(() {
+        n = data["N"] ?? 0;
+        p = data["P"] ?? 0;
+        k = data["K"] ?? 0;
+        ph = data["pH"] ?? 0;
+        temp = data["Temperature"] ?? 0;
+        humidity = data["Humidity"] ?? 0;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final metrics = [
-      _Metric('Nitrogen (N)', 'ppm', 70, Colors.green, 'Optimal'),
-      _Metric('Phosphorus (P)', 'ppm', 30, Colors.amber, 'Low'),
-      _Metric('Potassium (K)', 'ppm', 180, Colors.blue, 'High'),
-      _Metric('Soil pH', 'pH', 6.5, Colors.deepPurple, 'Optimal'),
-      _Metric('Temperature', '°C', 28, Colors.red, 'Warm'),
-      _Metric('Humidity', '%', 82, Colors.cyan, 'High'),
+      _Metric('Nitrogen (N)', 'ppm', n, Colors.green, 'Live'),
+      _Metric('Phosphorus (P)', 'ppm', p, Colors.amber, 'Live'),
+      _Metric('Potassium (K)', 'ppm', k, Colors.blue, 'Live'),
+      _Metric('Soil pH', 'pH', ph, Colors.deepPurple, 'Live'),
+      _Metric('Temperature', '°C', temp, Colors.red, 'Live'),
+      _Metric('Humidity', '%', humidity, Colors.cyan, 'Live'),
     ];
-    return GridView.builder(
-      itemCount: metrics.length,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 1,
-      ),
-      itemBuilder: (context, i) => _MetricCard(metric: metrics[i]),
+
+    return Column(
+      children: [
+        ElevatedButton(
+          onPressed: loadData,
+          child: const Text("Refresh Sensor Data"),
+        ),
+        const SizedBox(height: 10),
+
+        GridView.builder(
+          itemCount: metrics.length,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 1,
+          ),
+          itemBuilder: (context, i) => _MetricCard(metric: metrics[i]),
+        ),
+      ],
     );
   }
 }
@@ -233,7 +276,7 @@ class _MetricCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
-              metric.status.toUpperCase(),
+              "LIVE",
               style: TextStyle(
                 color: metric.color,
                 fontSize: 10,

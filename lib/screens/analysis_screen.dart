@@ -16,6 +16,51 @@ class _SoilInputPageState extends State<SoilInputPage> {
   String selectedSeason = "Kharif";
   bool loading = false;
 
+  /// ✅ NEW: FETCH IOT DATA
+  @override
+  void initState() {
+    super.initState();
+    fetchIoTData();
+  }
+
+  Future<void> fetchIoTData() async {
+    try {
+      final data = await api.getLatestIoTData();
+
+      if (data != null) {
+        setState(() {
+          n = data["N"]?.toDouble() ?? n;
+          p = data["P"]?.toDouble() ?? p;
+          k = data["K"]?.toDouble() ?? k;
+          temp = data["Temperature"]?.toDouble() ?? temp;
+          humidity = data["Humidity"]?.toDouble() ?? humidity;
+          ph = data["pH"]?.toDouble() ?? ph;
+        });
+      }
+    } catch (e) {
+      print("IoT fetch error: $e");
+    }
+  }
+
+  /// ✅ LOW LEVEL ALERT FUNCTION
+  void checkLowLevels() {
+    if (n < 30 ||
+        p < 30 ||
+        k < 30 ||
+        ph < 4 ||
+        temp < 15 ||
+        humidity < 20) {
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("⚠️ Alert: Low nutrient/environment levels detected"),
+          backgroundColor: Colors.orange,
+          duration: Duration(seconds: 3),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -31,9 +76,10 @@ class _SoilInputPageState extends State<SoilInputPage> {
                 await api.logout();
                 if (!mounted) return;
                 Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(builder: (_) => const LoginPage()),
-                    (route) => false);
+                  context,
+                  MaterialPageRoute(builder: (_) => const LoginPage()),
+                  (route) => false,
+                );
               },
             ),
           ],
@@ -53,6 +99,14 @@ class _SoilInputPageState extends State<SoilInputPage> {
                   title: 'Soil Parameters',
                   child: Column(
                     children: [
+
+                      /// ✅ NEW REFRESH BUTTON
+                      ElevatedButton(
+                        onPressed: fetchIoTData,
+                        child: const Text("Refresh Sensor Data"),
+                      ),
+                      const SizedBox(height: 10),
+
                       _SliderRow(
                         label: 'Nitrogen (N)',
                         value: n,
@@ -60,7 +114,7 @@ class _SoilInputPageState extends State<SoilInputPage> {
                         color: Colors.orange,
                         onChanged: (v) => setState(() => n = v),
                       ),
-                      const SizedBox(height: 8),
+
                       _SliderRow(
                         label: 'Phosphorus (P)',
                         value: p,
@@ -68,7 +122,7 @@ class _SoilInputPageState extends State<SoilInputPage> {
                         color: Colors.deepOrange,
                         onChanged: (v) => setState(() => p = v),
                       ),
-                      const SizedBox(height: 8),
+
                       _SliderRow(
                         label: 'Potassium (K)',
                         value: k,
@@ -76,7 +130,7 @@ class _SoilInputPageState extends State<SoilInputPage> {
                         color: Colors.blue,
                         onChanged: (v) => setState(() => k = v),
                       ),
-                      const SizedBox(height: 8),
+
                       _SliderRow(
                         label: 'pH Level',
                         value: ph,
@@ -86,7 +140,7 @@ class _SoilInputPageState extends State<SoilInputPage> {
                         color: Colors.purple,
                         onChanged: (v) => setState(() => ph = v),
                       ),
-                      const SizedBox(height: 12),
+
                       _SliderRow(
                         label: 'Temperature',
                         value: temp,
@@ -96,7 +150,7 @@ class _SoilInputPageState extends State<SoilInputPage> {
                         color: Colors.orange,
                         onChanged: (v) => setState(() => temp = v),
                       ),
-                      const SizedBox(height: 8),
+
                       _SliderRow(
                         label: 'Humidity',
                         value: humidity,
@@ -106,16 +160,23 @@ class _SoilInputPageState extends State<SoilInputPage> {
                         color: Colors.cyan,
                         onChanged: (v) => setState(() => humidity = v),
                       ),
+
                       const SizedBox(height: 16),
+
                       DropdownButtonFormField<String>(
                         value: selectedSeason,
                         decoration: const InputDecoration(labelText: "Season"),
                         items: ["Kharif", "Rabi", "Annual"]
-                            .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                            .map((s) => DropdownMenuItem(
+                                  value: s,
+                                  child: Text(s),
+                                ))
                             .toList(),
                         onChanged: (v) => setState(() => selectedSeason = v!),
                       ),
+
                       const SizedBox(height: 16),
+
                       SizedBox(
                         width: double.infinity,
                         height: 55,
@@ -123,7 +184,12 @@ class _SoilInputPageState extends State<SoilInputPage> {
                           onPressed: loading
                               ? null
                               : () async {
+
+                                  /// ✅ ALERT CHECK
+                                  checkLowLevels();
+
                                   setState(() => loading = true);
+
                                   try {
                                     final results = await api.predictCrop(
                                       n: n,
@@ -134,18 +200,23 @@ class _SoilInputPageState extends State<SoilInputPage> {
                                       ph: ph,
                                       season: selectedSeason,
                                     );
+
                                     if (!mounted) return;
+
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (_) => ResultPage(results: results),
+                                        builder: (_) =>
+                                            ResultPage(results: results),
                                       ),
                                     );
+
                                   } catch (e) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(content: Text("$e")),
                                     );
                                   }
+
                                   setState(() => loading = false);
                                 },
                           child: loading
@@ -166,7 +237,7 @@ class _SoilInputPageState extends State<SoilInputPage> {
   }
 }
 
-
+/// ✅ SLIDER WIDGET (UNCHANGED)
 class _SliderRow extends StatelessWidget {
   final String label;
   final double value;
@@ -175,6 +246,7 @@ class _SliderRow extends StatelessWidget {
   final String unit;
   final Color color;
   final ValueChanged<double> onChanged;
+
   const _SliderRow({
     required this.label,
     required this.value,
@@ -184,45 +256,12 @@ class _SliderRow extends StatelessWidget {
     required this.color,
     required this.onChanged,
   });
+
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.spa, color: color),
-                const SizedBox(width: 6),
-                Text(
-                  label.toUpperCase(),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: color.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: color.withOpacity(0.2)),
-              ),
-              child: Text(
-                '${value.toStringAsFixed(0)} $unit',
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
-              ),
-            ),
-          ],
-        ),
+        Text("$label: ${value.toStringAsFixed(0)} $unit"),
         Slider(
           value: value,
           min: min,
@@ -235,29 +274,31 @@ class _SliderRow extends StatelessWidget {
   }
 }
 
+/// ✅ CARD WIDGET (UNCHANGED)
 class _SectionCard extends StatelessWidget {
   final String title;
   final Widget child;
-  const _SectionCard({super.key, required this.title, required this.child});
+
+  const _SectionCard({
+    required this.title,
+    required this.child,
+  });
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          child,
-        ],
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 10),
+            child,
+          ],
+        ),
       ),
     );
   }

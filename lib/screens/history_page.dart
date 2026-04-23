@@ -33,6 +33,10 @@ class _HistoryPageState extends State<HistoryPage> {
     if (mounted) setState(() => loading = false);
   }
 
+  double toAcre(double value) {
+    return value / 2.471;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -46,9 +50,13 @@ class _HistoryPageState extends State<HistoryPage> {
                   itemCount: history.length,
                   itemBuilder: (_, i) {
                     final h = history[i];
+
                     final result = h["result"] is String
-                        ? apiDecode(h["result"])
+                        ? jsonDecode(h["result"])
                         : h["result"];
+
+                    final r = (result as List).isNotEmpty ? result[0] : null;
+
                     return Card(
                       margin: const EdgeInsets.only(bottom: 12),
                       child: Padding(
@@ -56,6 +64,8 @@ class _HistoryPageState extends State<HistoryPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+
+                            /// 🌱 SOIL DATA (UNCHANGED)
                             Text(
                               "N:${h["N"]}  P:${h["P"]}  K:${h["K"]}",
                               style: const TextStyle(fontWeight: FontWeight.bold),
@@ -64,9 +74,51 @@ class _HistoryPageState extends State<HistoryPage> {
                             Text("Temp: ${h["Temperature"]}"),
                             Text("Humidity: ${h["Humidity"]}"),
                             Text("pH: ${h["pH"]}"),
+
                             const Divider(),
-                            const Text("Result:"),
-                            ...((result as List).map((r) => Text("• ${r["crop"]}")))
+
+                            /// 🌾 RECOMMENDED CROP
+                            if (r != null)
+                              Text(
+                                "Recommended Crop: ${r["crop"]}",
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+
+                            const SizedBox(height: 8),
+
+                            /// ⚠️ DEFICIENCY
+                            if (r != null)
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text("Deficiency (kg/acre):"),
+                                  ...((r["deficiency"] ?? {}).entries.map((e) {
+                                    double value = 0;
+                                    if (e.value is num) {
+                                      value = toAcre(e.value.toDouble());
+                                    }
+                                    return Text(
+                                      "${e.key}: ${value.toStringAsFixed(2)}",
+                                    );
+                                  })),
+                                ],
+                              ),
+
+                            const SizedBox(height: 8),
+
+                            /// 🌿 FERTILIZERS
+                            if (r != null)
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text("Organic Fertilizers:"),
+                                  ...((r["fertilizer_recommendation"] ?? [])
+                                      .map((f) => Text("• $f"))),
+                                ],
+                              ),
                           ],
                         ),
                       ),
@@ -74,13 +126,5 @@ class _HistoryPageState extends State<HistoryPage> {
                   },
                 ),
     );
-  }
-
-  dynamic apiDecode(String s) {
-    try {
-      return jsonDecode(s);
-    } catch (_) {
-      return [];
-    }
   }
 }

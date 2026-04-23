@@ -1,4 +1,30 @@
-# Flutter App
+# AgroPro App
+
+Smart farming mobile app with crop prediction, organic fertilizer recommendation, and IoT + ML integration.
+
+---
+
+## 🔗 Backend API
+
+* **Live API (Swagger Docs):** https://backend-ewcn.onrender.com/docs
+* **Base URL:** https://backend-ewcn.onrender.com
+
+### 🚀 Features
+
+* User Authentication (Login/Register)
+* Crop Recommendation using ML
+* Organic Fertilizer Suggestions
+* Soil Data Processing
+
+---
+
+## 🛠 Tech Stack
+
+* Flutter (Frontend)
+* FastAPI (Backend)
+* Machine Learning (CatBoost, Random Forest)
+* IoT Sensors
+
 
 ## Features
 - Login & Registration
